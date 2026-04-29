@@ -1,16 +1,31 @@
 import { useState } from "react";
 import useAuth from "../hooks/useAuth";
+import GoogleLogin from "../components/GoogleLogin"; //auth
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  
   const handleLogin = async () => {
+  try {
     setLoading(true);
-    await login(email, password);
+
+    const res = await login(email, password);
+    console.log("LOGIN SUCCESS:", res);
+
+    window.location.href = "/dashboard";
+
+  } catch (err) {
+    console.log("LOGIN ERROR FULL:", err);
+    console.log("SERVER RESPONSE:", err?.response?.data);
+
+    alert(err?.response?.data?.detail || "Login failed");
+  } finally {
     setLoading(false);
+  }
   };
 
   return (
@@ -74,10 +89,21 @@ export default function Login() {
           >
             {loading ? "Authenticating..." : "Access Dashboard →"}
           </button>
+
+          <div className="mt-4 flex justify-center">  
+           <GoogleLogin />
+          </div>
+
         </div>
 
         <p className="text-xs text-cream/20 font-mono mt-8 text-center">
           SAFESITE v2.4.1 · ENCRYPTED CONNECTION
+        </p>
+        <p className="text-center text-xs mt-4 text-cream/40">
+         Don't have an account?{" "}
+          <a href="/register" className="text-cyan">
+            Register
+          </a>
         </p>
       </div>
     </div>
